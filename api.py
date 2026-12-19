@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import shap
 from fastapi import FastAPI, Query
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sklearn.linear_model import Ridge
 
@@ -15,6 +16,15 @@ BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "bengaluru_real_estate.db"
 
 app = FastAPI(title="Bengaluru Real Estate AI API (ML + SHAP + SQLite)", version="4.0")
+
+# Allow your Vercel frontend (and local HTML testing) to call this Render API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Load model bundle and valid localities once at startup
 bundle = joblib.load(BASE_DIR / "bengaluru_model_bundle.joblib")

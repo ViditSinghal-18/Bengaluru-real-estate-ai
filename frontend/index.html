@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BENGALURU ESTATES · Private AI Valuation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #050907;
+            --panel: rgba(10, 19, 15, 0.78);
+            --gold: #C9A84C;
+            --gold-soft: rgba(201, 168, 76, 0.28);
+            --emerald: #0E4D3A;
+            --ivory: #F4F1EA;
+            --muted: #9AA8A1;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            background: var(--bg);
+            color: var(--ivory);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Fixed full-bleed 3D WebGL backdrop */
+        #webgl-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Sticky luxury top navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 6vw;
+            background: linear-gradient(180deg, rgba(5, 9, 7, 0.88) 0%, transparent 100%);
+            backdrop-filter: blur(8px);
+        }
+
+        .brand {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.35rem;
+            letter-spacing: 0.22em;
+            color: var(--gold);
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-links a {
+            color: var(--ivory);
+            text-decoration: none;
+            font-size: 0.75rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            opacity: 0.78;
+            transition: opacity 0.3s var(--ease), color 0.3s var(--ease);
+        }
+
+        .nav-links a:hover {
+            opacity: 1;
+            color: var(--gold);
+        }
+
+        /* Content sections layered above WebGL */
+        main {
+            position: relative;
+            z-index: 5;
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 120px 6vw 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        .eyebrow {
+            font-size: 0.72rem;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 18px;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 6.5vw, 5.4rem);
+            line-height: 1.03;
+            margin-bottom: 24px;
+            max-width: 820px;
+        }
+
+        h2 {
+            font-size: clamp(2.1rem, 4vw, 3.2rem);
+            margin-bottom: 14px;
+        }
+
+        .lead {
+            font-size: 1.02rem;
+            line-height: 1.75;
+            color: var(--muted);
+            max-width: 560px;
+            font-weight: 300;
+        }
+
+        .cta-row {
+            margin-top: 36px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px 34px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.76rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.35s var(--ease);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #0E4D3A, #082B20);
+            color: var(--ivory);
+            border: 1px solid var(--gold);
+        }
+
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #C9A84C, #A6842F);
+            color: #050907;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(201, 168, 76, 0.28);
+        }
+
+        /* Glassmorphic Luxury Panels */
+        .glass-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 28px;
+            margin-top: 32px;
+        }
+
+        @media (max-width: 900px) {
+            .glass-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--gold-soft);
+            border-radius: 20px;
+            padding: 32px;
+            backdrop-filter: blur(18px);
+            transition: border-color 0.35s var(--ease);
+        }
+
+        .panel:hover {
+            border-color: var(--gold);
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(5, 10, 8, 0.9);
+            border: 1px solid rgba(201, 168, 76, 0.3);
+            color: var(--ivory);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--gold);
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        /* Valuation Metrics */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 640px) {
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-box {
+            background: rgba(5, 10, 8, 0.7);
+            border: 1px solid rgba(201, 168, 76, 0.22);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .metric-label {
+            font-size: 0.66rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .metric-value {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.75rem;
+            color: var(--gold);
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        /* SHAP Horizontal Bars */
+        .shap-row {
+            margin-bottom: 12px;
+        }
+
+        .shap-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            color: #D7DFDB;
+        }
+
+        .shap-track {
+            height: 7px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .shap-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.7s var(--ease);
+        }
+
+        /* Market Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            font-size: 0.86rem;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid rgba(201, 168, 76, 0.14);
+        }
+
+        th {
+            font-size: 0.7rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--gold);
+            font-weight: 500;
+        }
+
+        #status-msg {
+            font-size: 0.82rem;
+            color: var(--gold);
+            margin-top: 12px;
+            min-height: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="webgl-bg"></div>
+
+    <nav>
+        <div class="brand">Bengaluru Estates</div>
+        <div class="nav-links">
+            <a href="#hero">Overview</a>
+            <a href="#valuation">Valuation &amp; SHAP</a>
+            <a href="#market">Market Index</a>
+        </div>
+    </nav>
+
+    <main>
+        <!-- SECTION 1: HERO -->
+        <section id="hero">
+            <div class="eyebrow reveal">Private Real Estate Intelligence</div>
+            <h1 class="reveal">Precision Valuation for Bengaluru's Finest Homes.</h1>
+            <p class="lead reveal">
+                Powered by a live machine learning pipeline, quantile confidence bands, real-time SHAP explainability,
+                and 10,000+ indexed SQLite market comparables across 255 localities.
+            </p>
+            <div class="cta-row reveal">
+                <a href="#valuation" class="btn btn-gold">Launch Valuation Engine</a>
+            </div>
+        </section>
+
+        <!-- SECTION 2: LIVE ML VALUATION + SHAP -->
+        <section id="valuation">
+            <div class="eyebrow reveal">Interactive ML Engine</div>
+            <h2 class="reveal">Live Property Valuation &amp; SHAP Attribution</h2>
+            <p class="lead reveal">Connected directly to your FastAPI model on Render. Adjust specifications to inspect
+                the predicted price, 80% confidence band, and exact feature drivers.</p>
+
+            <div class="glass-grid reveal">
+                <div class="panel">
+                    <div class="field">
+                        <label for="location">Bengaluru Locality</label>
+                        <select id="location">
+                            <option value="Whitefield">Loading localities...</option>
+                        </select>
+                    </div>
+                    <div class="row-2">
+                        <div class="field">
+                            <label for="sqft">Total Area (sq. ft.)</label>
+                            <input id="sqft" type="number" value="1650" min="300" max="20000" step="50" />
+                        </div>
+                        <div class="field">
+                            <label for="bhk">Bedrooms (BHK)</label>
+                            <input id="bhk" type="number" value="3" min="1" max="10" />
+                        </div>
+                    </div>
+                    <div class="row-2">
+                        <div class="field">
+                            <label for="bath">Bathrooms</label>
+                            <input id="bath" type="number" value="3" min="1" max="10" />
+                        </div>
+                        <div class="field">
+                            <label for="balcony">Balconies</label>
+                            <input id="balcony" type="number" value="2" min="0" max="5" />
+                        </div>
+                    </div>
+                    <button id="predict-btn" class="btn btn-gold" style="width: 100%;">Compute Valuation</button>
+                    <div id="status-msg"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="metrics">
+                        <div class="metric-box">
+                            <div class="metric-label">Estimated Value</div>
+                            <div class="metric-value" id="res-price">—</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">80% Confidence</div>
+                            <div class="metric-value" id="res-range" style="font-size: 1.25rem;">—</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">Price / sq. ft.</div>
+                            <div class="metric-value" id="res-pps">—</div>
+                        </div>
+                    </div>
+                    <h3 style="margin-bottom: 14px; font-size: 1.35rem;">SHAP Price Drivers (₹ Lakhs)</h3>
+                    <div id="shap-container" style="color: var(--muted); font-size: 0.88rem;">
+                        Run a valuation to inspect real-time SHAP feature attributions.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: LIVE SQLITE MARKET INTELLIGENCE -->
+        <section id="market">
+            <div class="eyebrow reveal">SQLite Market Index</div>
+            <h2 class="reveal">Premier Bengaluru Localities</h2>
+            <p class="lead reveal">Top neighborhoods ranked live by verified average price per square foot from your
+                SQLite database.</p>
+            <div class="panel reveal" style="margin-top: 28px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Locality</th>
+                            <th>Verified Listings</th>
+                            <th>Avg Price (₹ Lakhs)</th>
+                            <th>Avg ₹ / sq. ft.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="market-body">
+                        <tr>
+                            <td colspan="4" style="color: var(--muted);">Loading live market index from FastAPI...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Libraries: Three.js, GSAP + ScrollTrigger, Lenis Smooth Scroll -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+
+    <script>
+        // >>> REPLACE WITH YOUR LIVE RENDER URL (no trailing slash) <<<
+        const API_BASE = "https://bengaluru-real-estate-ai.onrender.com";
+
+        // 1. LENIS SILKY MOMENTUM SCROLL
+        const lenis = new Lenis({ duration: 1.25, smoothWheel: true });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        // 2. THREE.JS FULL-SCREEN 3D ARCHITECTURAL SKYLINE
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x050907, 0.042);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(7, 4.5, 13);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.getElementById("webgl-bg").appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0x163d2d, 1.3));
+        const goldLight = new THREE.PointLight(0xc9a84c, 2.6, 35);
+        goldLight.position.set(8, 10, 8);
+        scene.add(goldLight);
+
+        const city = new THREE.Group();
+        scene.add(city);
+
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x091a14, metalness: 0.78, roughness: 0.24 });
+        const wireMat = new THREE.LineBasicMaterial({ color: 0xc9a84c, transparent: true, opacity: 0.52 });
+
+        for (let x = -5; x <= 5; x += 1.45) {
+            for (let z = -5; z <= 5; z += 1.45) {
+                const dist = Math.hypot(x, z);
+                const h = Math.max(0.7, (5.8 - dist * 0.65) * (0.5 + Math.random() * 0.65));
+                const w = 0.65 + Math.random() * 0.35;
+                const geo = new THREE.BoxGeometry(w, h, w);
+                const tower = new THREE.Mesh(geo, bodyMat);
+                tower.position.set(x, h / 2 - 2, z);
+                tower.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), wireMat));
+                city.add(tower);
+            }
+        }
+
+        // Floating golden dust particles
+        const pGeo = new THREE.BufferGeometry();
+        const pPos = new Float32Array(180 * 3);
+        for (let i = 0; i < 180 * 3; i += 3) {
+            pPos[i] = (Math.random() - 0.5) * 28;
+            pPos[i + 1] = Math.random() * 14 - 3;
+            pPos[i + 2] = (Math.random() - 0.5) * 28;
+        }
+        pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+        const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xc9a84c, size: 0.065, transparent: true, opacity: 0.7 }));
+        scene.add(particles);
+
+        let mouseX = 0, mouseY = 0;
+        window.addEventListener("mousemove", (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 1.6;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 0.8;
+        });
+
+        window.addEventListener("resize", () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const clock = new THREE.Clock();
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            const t = clock.getElapsedTime();
+            city.rotation.y = t * 0.09 + mouseX * 0.25;
+            particles.rotation.y = -t * 0.03;
+            camera.lookAt(0, 0.8, 0);
+            renderer.render(scene, camera);
+        }
+        animate3D();
+
+        // 3. GSAP SCROLL CHOREOGRAPHY (Camera flies smoothly as you scroll)
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.to(camera.position, {
+            x: -4.5, y: 7.5, z: 9.5,
+            ease: "none",
+            scrollTrigger: { trigger: "main", start: "top top", end: "bottom bottom", scrub: 1.4 }
+        });
+
+        document.querySelectorAll(".reveal").forEach((el) => {
+            gsap.from(el, {
+                y: 36, opacity: 0, duration: 1.0, ease: "power3.out",
+                scrollTrigger: { trigger: el, start: "top 86%" }
+            });
+        });
+
+        // 4. LIVE FASTAPI INTEGRATION
+        async function loadInitialData() {
+            try {
+                const locRes = await fetch(`${API_BASE}/locations`);
+                const locData = await locRes.json();
+                const select = document.getElementById("location");
+                select.innerHTML = locData.locations
+                    .map((loc) => `<option value="${loc}" ${loc === "Whitefield" ? "selected" : ""}>${loc}</option>`)
+                    .join("");
+            } catch {
+                document.getElementById("location").innerHTML = `<option value="Whitefield">Whitefield</option><option value="Indiranagar">Indiranagar</option>`;
+            }
+
+            try {
+                const mktRes = await fetch(`${API_BASE}/market-summary`);
+                const mkt = await mktRes.json();
+                document.getElementById("market-body").innerHTML = mkt.priciest_localities
+                    .slice(0, 10)
+                    .map((r) => `<tr><td>${r.location}</td><td>${r.listings_count}</td><td>₹${r.avg_price_lakhs}L</td><td>₹${Number(r.avg_pps).toLocaleString("en-IN")}</td></tr>`)
+                    .join("");
+            } catch {
+                document.getElementById("market-body").innerHTML = `<tr><td colspan="4">API waking up or unreachable—check API_BASE.</td></tr>`;
+            }
+        }
+
+        document.getElementById("predict-btn").addEventListener("click", async () => {
+            const status = document.getElementById("status-msg");
+            status.textContent = "Querying FastAPI ML + SHAP engine...";
+
+            const payload = {
+                location: document.getElementById("location").value,
+                total_sqft: Number(document.getElementById("sqft").value),
+                bhk: Number(document.getElementById("bhk").value),
+                bath: Number(document.getElementById("bath").value),
+                balcony: Number(document.getElementById("balcony").value),
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/predict`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+
+                document.getElementById("res-price").textContent = data.formatted_price;
+                document.getElementById("res-range").textContent = data.price_range_formatted;
+                document.getElementById("res-pps").textContent = `₹${Number(data.price_per_sqft_inr).toLocaleString("en-IN")}`;
+
+                const entries = Object.entries(data.shap_breakdown_lakhs).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+                const maxAbs = Math.max(...entries.map(([, v]) => Math.abs(v)), 1);
+
+                document.getElementById("shap-container").innerHTML = entries.map(([label, val]) => {
+                    const pct = Math.min(100, Math.round((Math.abs(val) / maxAbs) * 100));
+                    const color = val >= 0 ? "#2ECC71" : "#E05A5A";
+                    const sign = val >= 0 ? "+" : "";
+                    return `
+            <div class="shap-row">
+              <div class="shap-head"><span>${label}</span><span style="color:${color}">${sign}${val}L</span></div>
+              <div class="shap-track"><div class="shap-fill" style="width:${pct}%; background:${color};"></div></div>
+            </div>`;
+                }).join("");
+
+                status.textContent = `Active model: ${data.active_model} · Matched: ${data.matched_location}`;
+            } catch (err) {
+                status.textContent = "Could not reach FastAPI. Confirm CORS is enabled and API_BASE is running.";
+            }
+        });
+
+        loadInitialData();
+    </script>
+</body>
+
+</html>
