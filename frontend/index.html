@@ -12,12 +12,12 @@
     <style>
         :root {
             --bg: #050907;
-            --panel: rgba(10, 19, 15, 0.78);
+            --panel: rgba(8, 16, 13, 0.76);
             --gold: #C9A84C;
             --gold-soft: rgba(201, 168, 76, 0.28);
             --emerald: #0E4D3A;
             --ivory: #F4F1EA;
-            --muted: #9AA8A1;
+            --muted: #A2B0A9;
             --ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
@@ -35,11 +35,51 @@
             overflow-x: hidden;
         }
 
-        /* Fixed full-bleed 3D WebGL backdrop */
-        #webgl-bg {
+        /* Full-bleed night skyline video/photo backdrop */
+        #media-bg {
             position: fixed;
             inset: 0;
             z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        #media-bg video,
+        #media-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.08);
+            filter: brightness(0.5) contrast(1.12) saturate(0.9);
+            animation: kenBurns 26s ease-in-out infinite alternate;
+        }
+
+        @keyframes kenBurns {
+            0% {
+                transform: scale(1.06) translate3d(0, 0, 0);
+            }
+
+            100% {
+                transform: scale(1.16) translate3d(-1.5%, -1%, 0);
+            }
+        }
+
+        /* Luxury obsidian-emerald gradient vignette so text stays crisp */
+        #media-scrim {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 75% 35%, rgba(14, 77, 58, 0.22) 0%, rgba(5, 9, 7, 0.78) 68%),
+                linear-gradient(180deg, rgba(5, 9, 7, 0.55) 0%, rgba(5, 9, 7, 0.35) 45%, rgba(5, 9, 7, 0.88) 100%);
+        }
+
+        /* Floating Three.js golden particles layered above the skyline */
+        #webgl-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
             pointer-events: none;
         }
 
@@ -77,7 +117,7 @@
             font-size: 0.75rem;
             letter-spacing: 0.16em;
             text-transform: uppercase;
-            opacity: 0.78;
+            opacity: 0.8;
             transition: opacity 0.3s var(--ease), color 0.3s var(--ease);
         }
 
@@ -86,7 +126,7 @@
             color: var(--gold);
         }
 
-        /* Content sections layered above WebGL */
+        /* Content sections layered above backdrop */
         main {
             position: relative;
             z-index: 5;
@@ -252,7 +292,7 @@
         }
 
         .metric-box {
-            background: rgba(5, 10, 8, 0.7);
+            background: rgba(5, 10, 8, 0.72);
             border: 1px solid rgba(201, 168, 76, 0.22);
             border-radius: 14px;
             padding: 16px;
@@ -332,6 +372,14 @@
 </head>
 
 <body>
+    <!-- Full-screen Night Skyline Video + Image Poster Backdrop -->
+    <div id="media-bg">
+        <video autoplay muted loop playsinline poster="./assets/skyline.jpg">
+            <source src="./assets/skyline.mp4" type="video/mp4" />
+            <img src="./assets/skyline.jpg" alt="Night city skyline" />
+        </video>
+    </div>
+    <div id="media-scrim"></div>
     <div id="webgl-bg"></div>
 
     <nav>
@@ -437,7 +485,8 @@
                     </thead>
                     <tbody id="market-body">
                         <tr>
-                            <td colspan="4" style="color: var(--muted);">Loading live market index from FastAPI...</td>
+                            <td colspan="4" style="color: var(--muted);">Waking up Render ML server (first load may take
+                                ~30s)...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -452,7 +501,6 @@
     <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
 
     <script>
-        // >>> REPLACE WITH YOUR LIVE RENDER URL (no trailing slash) <<<
         const API_BASE = "https://bengaluru-real-estate-ai.onrender.com";
 
         // 1. LENIS SILKY MOMENTUM SCROLL
@@ -460,58 +508,34 @@
         function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
         requestAnimationFrame(raf);
 
-        // 2. THREE.JS FULL-SCREEN 3D ARCHITECTURAL SKYLINE
+        // 2. THREE.JS FLOATING GOLDEN PARTICLES OVER THE NIGHT SKYLINE
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x050907, 0.042);
-
         const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-        camera.position.set(7, 4.5, 13);
+        camera.position.set(0, 0, 12);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         document.getElementById("webgl-bg").appendChild(renderer.domElement);
 
-        scene.add(new THREE.AmbientLight(0x163d2d, 1.3));
-        const goldLight = new THREE.PointLight(0xc9a84c, 2.6, 35);
-        goldLight.position.set(8, 10, 8);
-        scene.add(goldLight);
-
-        const city = new THREE.Group();
-        scene.add(city);
-
-        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x091a14, metalness: 0.78, roughness: 0.24 });
-        const wireMat = new THREE.LineBasicMaterial({ color: 0xc9a84c, transparent: true, opacity: 0.52 });
-
-        for (let x = -5; x <= 5; x += 1.45) {
-            for (let z = -5; z <= 5; z += 1.45) {
-                const dist = Math.hypot(x, z);
-                const h = Math.max(0.7, (5.8 - dist * 0.65) * (0.5 + Math.random() * 0.65));
-                const w = 0.65 + Math.random() * 0.35;
-                const geo = new THREE.BoxGeometry(w, h, w);
-                const tower = new THREE.Mesh(geo, bodyMat);
-                tower.position.set(x, h / 2 - 2, z);
-                tower.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), wireMat));
-                city.add(tower);
-            }
-        }
-
-        // Floating golden dust particles
         const pGeo = new THREE.BufferGeometry();
-        const pPos = new Float32Array(180 * 3);
-        for (let i = 0; i < 180 * 3; i += 3) {
-            pPos[i] = (Math.random() - 0.5) * 28;
-            pPos[i + 1] = Math.random() * 14 - 3;
-            pPos[i + 2] = (Math.random() - 0.5) * 28;
+        const pPos = new Float32Array(160 * 3);
+        for (let i = 0; i < 160 * 3; i += 3) {
+            pPos[i] = (Math.random() - 0.5) * 26;
+            pPos[i + 1] = (Math.random() - 0.5) * 16;
+            pPos[i + 2] = (Math.random() - 0.5) * 14;
         }
         pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
-        const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xc9a84c, size: 0.065, transparent: true, opacity: 0.7 }));
+        const particles = new THREE.Points(
+            pGeo,
+            new THREE.PointsMaterial({ color: 0xc9a84c, size: 0.06, transparent: true, opacity: 0.72 })
+        );
         scene.add(particles);
 
         let mouseX = 0, mouseY = 0;
         window.addEventListener("mousemove", (e) => {
-            mouseX = (e.clientX / window.innerWidth - 0.5) * 1.6;
-            mouseY = (e.clientY / window.innerHeight - 0.5) * 0.8;
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 0.8;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 0.5;
         });
 
         window.addEventListener("resize", () => {
@@ -524,20 +548,19 @@
         function animate3D() {
             requestAnimationFrame(animate3D);
             const t = clock.getElapsedTime();
-            city.rotation.y = t * 0.09 + mouseX * 0.25;
-            particles.rotation.y = -t * 0.03;
-            camera.lookAt(0, 0.8, 0);
+            particles.rotation.y = t * 0.025 + mouseX * 0.15;
+            particles.rotation.x = mouseY * 0.1;
             renderer.render(scene, camera);
         }
         animate3D();
 
-        // 3. GSAP SCROLL CHOREOGRAPHY (Camera flies smoothly as you scroll)
+        // 3. GSAP SCROLL CHOREOGRAPHY (Subtle parallax depth as you scroll)
         gsap.registerPlugin(ScrollTrigger);
 
-        gsap.to(camera.position, {
-            x: -4.5, y: 7.5, z: 9.5,
+        gsap.to("#media-bg", {
+            yPercent: -6,
             ease: "none",
-            scrollTrigger: { trigger: "main", start: "top top", end: "bottom bottom", scrub: 1.4 }
+            scrollTrigger: { trigger: "main", start: "top top", end: "bottom bottom", scrub: 1.2 }
         });
 
         document.querySelectorAll(".reveal").forEach((el) => {
@@ -547,34 +570,36 @@
             });
         });
 
-        // 4. LIVE FASTAPI INTEGRATION
+        // 4. LIVE RENDER FASTAPI INTEGRATION
         async function loadInitialData() {
             try {
                 const locRes = await fetch(`${API_BASE}/locations`);
+                if (!locRes.ok) throw new Error("Failed to load locations");
                 const locData = await locRes.json();
                 const select = document.getElementById("location");
                 select.innerHTML = locData.locations
                     .map((loc) => `<option value="${loc}" ${loc === "Whitefield" ? "selected" : ""}>${loc}</option>`)
                     .join("");
             } catch {
-                document.getElementById("location").innerHTML = `<option value="Whitefield">Whitefield</option><option value="Indiranagar">Indiranagar</option>`;
+                document.getElementById("location").innerHTML = `<option value="Whitefield">Whitefield</option><option value="Indiranagar">Indiranagar</option><option value="Electronic City">Electronic City</option>`;
             }
 
             try {
                 const mktRes = await fetch(`${API_BASE}/market-summary`);
+                if (!mktRes.ok) throw new Error("Failed to load market summary");
                 const mkt = await mktRes.json();
                 document.getElementById("market-body").innerHTML = mkt.priciest_localities
                     .slice(0, 10)
                     .map((r) => `<tr><td>${r.location}</td><td>${r.listings_count}</td><td>₹${r.avg_price_lakhs}L</td><td>₹${Number(r.avg_pps).toLocaleString("en-IN")}</td></tr>`)
                     .join("");
             } catch {
-                document.getElementById("market-body").innerHTML = `<tr><td colspan="4">API waking up or unreachable—check API_BASE.</td></tr>`;
+                document.getElementById("market-body").innerHTML = `<tr><td colspan="4">Render API is waking up—refresh in 30 seconds.</td></tr>`;
             }
         }
 
         document.getElementById("predict-btn").addEventListener("click", async () => {
             const status = document.getElementById("status-msg");
-            status.textContent = "Querying FastAPI ML + SHAP engine...";
+            status.textContent = "Querying Render FastAPI ML + SHAP engine...";
 
             const payload = {
                 location: document.getElementById("location").value,
@@ -590,6 +615,7 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(payload),
                 });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
 
                 document.getElementById("res-price").textContent = data.formatted_price;
@@ -612,7 +638,7 @@
 
                 status.textContent = `Active model: ${data.active_model} · Matched: ${data.matched_location}`;
             } catch (err) {
-                status.textContent = "Could not reach FastAPI. Confirm CORS is enabled and API_BASE is running.";
+                status.textContent = "Could not reach Render API—wait ~30s if it just woke up, and confirm CORS is deployed in api.py.";
             }
         });
 
