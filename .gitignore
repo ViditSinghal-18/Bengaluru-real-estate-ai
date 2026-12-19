@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+.env
+.streamlit/secrets.toml
+
+# Old starter California prototype files
+train.py
+predict.py
+agent.py
+house_price_model.joblib
+evaluation_plot.png
+bengaluru_price_pipeline.joblib
