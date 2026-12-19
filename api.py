@@ -17,6 +17,13 @@ DB_PATH = BASE_DIR / "bengaluru_real_estate.db"
 
 app = FastAPI(title="Bengaluru Real Estate AI API (ML + SHAP + SQLite)", version="4.0")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 # Allow your Vercel frontend (and local HTML testing) to call this Render API
 app.add_middleware(
     CORSMiddleware,
